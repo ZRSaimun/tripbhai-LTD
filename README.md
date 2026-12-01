@@ -59,3 +59,17 @@ Edit approved company content in `scripts/build-public-site.py`, then run `pytho
 Validate with `python3 tests/public-site.test.py` after copying assets as in the Pages workflow, and `node --check public-pages/site.js`. Desktop/mobile visual testing was attempted but Chromium could not launch because this execution environment blocks its required socket operation; no visual acceptance is claimed.
 
 The custom domain returned HTTP 404 during this work. The separate Sites custom-domain records reported pending verification/SSL. Publishing the GitHub Pages source does not itself resolve that external domain mapping. This supersedes earlier statements that the domain is already live or that the public gallery contains no visa photographs.
+
+
+## Campaign activation — Trip Planner
+
+The public homepage includes a lightweight **Find a clearer first step** planner at [tripbhai.co.uk/#trip-planner-title](https://tripbhai.co.uk/#trip-planner-title). It asks for a destination, trip purpose and preferred support, then recommends a relevant enquiry route. It is guidance only and does not make visa decisions or collect passport, bank or other sensitive information.
+
+The planner is designed as a campaign conversion touchpoint:
+
+- **Awareness:** destination-led questions make the service easier to understand.
+- **Consideration:** the visitor receives a plain-language next step rather than a generic contact prompt.
+- **Action:** the result links directly to a pre-selected enquiry route.
+- **Measurement:** the front-end exposes opt-in-compatible `dataLayer` events — `tripbhai_planner_answer`, `tripbhai_planner_completed` and `tripbhai_planner_result_click`. No third-party analytics script is added by default.
+
+Recommended campaign KPIs are planner starts, completion rate, result-click rate, enquiry starts and completed enquiries. Review these alongside qualitative feedback before making claims about conversion performance.
