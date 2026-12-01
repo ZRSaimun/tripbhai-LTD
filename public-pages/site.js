@@ -376,3 +376,36 @@ if (chat) {
     }
   });
 })();
+
+/* Campaign activation planner */
+(() => {
+  const form = document.querySelector('#trip-planner-form');
+  if (!form) return;
+  const answers = {};
+  const submit = form.querySelector('.planner-submit');
+  const result = form.querySelector('#trip-planner-result');
+  form.querySelectorAll('[data-planner-key]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const key = button.dataset.plannerKey;
+      answers[key] = button.textContent.trim();
+      form.querySelectorAll('[data-planner-key="' + key + '"]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+      submit.disabled = !['destination','reason','support'].every((item) => answers[item]);
+    });
+  });
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const travel = answers.destination || 'your destination';
+    const route = answers.support === 'A route and flight plan' || answers.reason === 'Flights and accommodation';
+    const checklist = answers.support === 'A document checklist' || answers.reason === 'First-time visa enquiry';
+    const title = route ? 'Start with travel planning' : checklist ? 'Start with a visit visa enquiry' : 'Start with a conversation';
+    const copy = route
+      ? 'Share your route, dates and budget. TripBhai can confirm the practical options and explain what happens next.'
+      : checklist
+        ? 'Tell us about ' + travel.toLowerCase() + '. We will explain the relevant checklist and the next conversation.'
+        : 'You do not need every answer before you contact us. A short enquiry helps the team understand your plans and suggest the right next step.';
+    const service = route ? 'Flights%20and%20travel' : checklist ? 'Visit%20visa%20enquiry' : 'General%20enquiry';
+    result.innerHTML = '<h3>' + title + '</h3><p>' + copy + '</p><a href="./contact/?service=' + service + '">Continue to enquiry ↗</a>';
+    result.hidden = false;
+    result.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest'});
+  });
+})();
