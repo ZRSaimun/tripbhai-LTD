@@ -384,11 +384,20 @@ if (chat) {
   const answers = {};
   const submit = form.querySelector('.planner-submit');
   const result = form.querySelector('#trip-planner-result');
+  const track = (name, params = {}) => {
+    // Measurement is opt-in: events are exposed for an analytics provider only when one is configured.
+    const payload = { event: 'tripbhai_' + name, ...params };
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(payload);
+    if (typeof window.gtag === 'function') window.gtag('event', 'tripbhai_' + name, params);
+  };
   form.querySelectorAll('[data-planner-key]').forEach((button) => {
+    button.setAttribute('aria-pressed', 'false');
     button.addEventListener('click', () => {
       const key = button.dataset.plannerKey;
       answers[key] = button.textContent.trim();
       form.querySelectorAll('[data-planner-key="' + key + '"]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+      track('planner_answer', { question: key, answer: answers[key] });
       submit.disabled = !['destination','reason','support'].every((item) => answers[item]);
     });
   });
@@ -406,6 +415,8 @@ if (chat) {
     const service = route ? 'Flights%20and%20travel' : checklist ? 'Visit%20visa%20enquiry' : 'General%20enquiry';
     result.innerHTML = '<h3>' + title + '</h3><p>' + copy + '</p><a href="./contact/?service=' + service + '">Continue to enquiry ↗</a>';
     result.hidden = false;
+    track('planner_completed', { destination: answers.destination, reason: answers.reason, support: answers.support, recommended_service: service });
+    result.querySelector('a')?.addEventListener('click', () => track('planner_result_click', { recommended_service: service }));
     result.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest'});
   });
 })();
