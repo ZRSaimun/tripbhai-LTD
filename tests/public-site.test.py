@@ -29,6 +29,21 @@ class PublicSite(unittest.TestCase):
                     if path.is_dir():path=path/'index.html'
                     self.assertTrue(path.exists(),f'{file}: broken {href}')
                     if url.fragment:self.assertIn(url.fragment,Page(path.read_text()).ids)
+    def test_portal_routes_use_branded_application(self):
+        portal = 'https://portal.tripbhai.co.uk'
+        for file in ROOT.rglob('index.html'):
+            with self.subTest(page=str(file.relative_to(ROOT))):
+                links = Page(file.read_text()).links
+                self.assertIn(portal + '/client-login', links)
+                self.assertNotIn('https://tripbhai.co.uk/client-login', links)
+        legacy = Page((ROOT/'client-login.html').read_text()).links
+        self.assertIn(portal + '/client-login', legacy)
+        self.assertIn(portal + '/staff', legacy)
+        self.assertNotIn('./portal/', legacy)
+        self.assertNotIn('./staff/', legacy)
+        privacy = Page((ROOT/'privacy-terms/index.html').read_text()).links
+        self.assertIn(portal + '/privacy', privacy)
+        self.assertIn(portal + '/terms', privacy)
     def test_form_is_explicit(self):
         text=(ROOT/'contact/index.html').read_text()
         self.assertIn('nothing is submitted automatically',text)
